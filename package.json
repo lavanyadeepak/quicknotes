@@ -2,10 +2,10 @@
   "name": "joplin-browser-notes",
   "version": "1.0.0",
   "description": "Simple EJS-based browser version of the Joplin notes app (no Electron required on clients)",
-  "main": "server.js",
+  "main": "browser-version/server.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "nodemon server.js"
+    "start": "node browser-version/server.js",
+    "dev": "nodemon browser-version/server.js"
   },
   "dependencies": {
     "better-sqlite3": "^11.9.1",

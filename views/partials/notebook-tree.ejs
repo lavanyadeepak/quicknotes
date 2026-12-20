@@ -1,0 +1,15 @@
+<% if (notebooks.length) { %>
+  <ul class="notebook-tree">
+    <% notebooks.forEach(function(notebook) { %>
+      <li>
+        <a class="<%= selectedNotebookId === notebook.id ? 'selected' : '' %>" href="/?notebook=<%= encodeURIComponent(notebook.id) %>"><%= notebook.title %></a>
+        <form action="/notebooks" method="post" class="new-subnotebook-form">
+          <input type="hidden" name="parent_id" value="<%= notebook.id %>">
+          <input type="text" name="title" placeholder="Add subfolder" aria-label="Add subfolder to <%= notebook.title %>" required>
+          <button type="submit" aria-label="Add subfolder to <%= notebook.title %>">+</button>
+        </form>
+        <%- include('notebook-tree', { notebooks: notebook.children, selectedNotebookId: selectedNotebookId }) %>
+      </li>
+    <% }); %>
+  </ul>
+<% } %>

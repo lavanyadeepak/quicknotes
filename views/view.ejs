@@ -4,9 +4,18 @@
   <div class="note-meta">
     Created <%= new Date(note.user_created_time).toLocaleString() %> ·
     Updated <%= new Date(note.user_updated_time).toLocaleString() %>
+    <% if (note.tags && note.tags.length) { %>
+      ·
+      <span class="note-tags">
+        <% note.tags.forEach(function(t) { %>
+          <span class="tag"><%- escapeHtml(t.name) %></span>
+        <% }); %>
+      </span>
+    <% } %>
   </div>
-  <div class="note-body"><%- html %></div>
+  <div class="note-body" data-note-id="<%= note.id %>"><%- html %></div>
 </article>
+<p id="task-status" class="task-status" role="status" aria-live="polite"></p>
 
 <div class="note-actions">
   <a href="/notes/<%= encodeURIComponent(note.id) %>/edit" class="btn">Edit</a>
@@ -16,4 +25,5 @@
   <a href="/" class="btn cancel">Back to list</a>
 </div>
 
+<script src="/tasks.js"></script>
 <%- include('partials/footer', {}) %>
