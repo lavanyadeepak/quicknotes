@@ -1,0 +1,24 @@
+<% if (notebooks.length) { %>
+  <ul class="notebook-tree">
+    <% notebooks.forEach(function(notebook) { %>
+      <li>
+        <% if (notebook.children.length) { %>
+          <details open>
+            <summary>
+              <a class="<%= selectedNotebookId === notebook.id ? 'selected' : '' %>" href="/?notebook=<%= encodeURIComponent(notebook.id) %>"><%= notebook.title %></a>
+              <button type="button" class="nb-add" data-parent="<%= notebook.id %>" title="New subfolder" aria-label="New subfolder in <%= notebook.title %>">+</button>
+            </summary>
+            <div class="nb-new-slot"></div>
+            <%- include('notebook-tree', { notebooks: notebook.children, selectedNotebookId: selectedNotebookId }) %>
+          </details>
+        <% } else { %>
+          <div class="nb-row">
+            <a class="<%= selectedNotebookId === notebook.id ? 'selected' : '' %>" href="/?notebook=<%= encodeURIComponent(notebook.id) %>"><%= notebook.title %></a>
+            <button type="button" class="nb-add" data-parent="<%= notebook.id %>" title="New subfolder" aria-label="New subfolder in <%= notebook.title %>">+</button>
+          </div>
+          <div class="nb-new-slot"></div>
+        <% } %>
+      </li>
+    <% }); %>
+  </ul>
+<% } %>

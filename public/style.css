@@ -8,9 +8,136 @@ body {
   background: #f5f5f7;
 }
 .container {
-  max-width: 860px;
+  max-width: 1120px;
   margin: 0 auto;
   padding: 0 16px;
+}
+.app-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+.app-layout main {
+  flex: 1;
+  min-width: 0;
+}
+.sidebar {
+  width: 240px;
+  flex: 0 0 240px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+}
+.sidebar h2 {
+  margin: 18px 0 8px;
+  font-size: 1rem;
+}
+.all-notes,
+.notebook-tree a {
+  display: block;
+  padding: 6px 8px;
+  color: #333;
+  text-decoration: none;
+  border-radius: 6px;
+}
+.all-notes.selected,
+.notebook-tree a.selected {
+  color: #005a9e;
+  background: #e7f3ff;
+  font-weight: 600;
+}
+.notebook-tree {
+  list-style: none;
+  margin: 0;
+  padding-left: 12px;
+}
+.sidebar > .notebook-tree {
+  padding-left: 0;
+}
+.folders-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 18px 0 4px;
+}
+.folders-head h2 {
+  margin: 0;
+}
+.nb-add {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  line-height: 1;
+  font-size: 15px;
+  color: #666;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.nb-add:hover,
+.nb-add:focus-visible {
+  color: #005a9e;
+  background: #e7f3ff;
+  border-color: #b9dcf7;
+}
+.notebook-tree li > .nb-row > .nb-add,
+.notebook-tree summary > .nb-add {
+  opacity: 0;
+}
+.notebook-tree li:hover > .nb-row > .nb-add,
+.notebook-tree summary:hover > .nb-add,
+.notebook-tree .nb-add:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .notebook-tree li > .nb-row > .nb-add,
+  .notebook-tree summary > .nb-add { opacity: 1; }
+}
+.nb-row,
+.notebook-tree summary {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.nb-row > a,
+.notebook-tree summary > a {
+  flex: 1;
+  min-width: 0;
+}
+.notebook-tree summary {
+  list-style: none;
+  cursor: pointer;
+}
+.notebook-tree summary::-webkit-details-marker {
+  display: none;
+}
+.notebook-tree summary::before {
+  content: '▸';
+  width: 14px;
+  flex: 0 0 14px;
+  color: #888;
+  font-size: 12px;
+  transition: transform 0.12s;
+}
+details[open] > summary::before {
+  transform: rotate(90deg);
+}
+.nb-row::before {
+  content: '';
+  width: 14px;
+  flex: 0 0 14px;
+}
+form.nb-new {
+  margin: 3px 0 6px 14px;
+}
+form.nb-new input[type="text"] {
+  width: 100%;
+  padding: 5px 8px;
+  border: 1px solid #007acc;
+  border-radius: 5px;
+  font-size: 14px;
 }
 .topbar {
   display: flex;
@@ -132,6 +259,7 @@ h1 {
   display: flex;
   align-items: center;
   gap: 16px;
+  flex-wrap: wrap;
 }
 .note-item:last-child {
   border-bottom: none;
@@ -144,7 +272,7 @@ h1 {
   font-weight: 600;
   color: #007acc;
   text-decoration: none;
-  flex: 1;
+  flex: 1 1 200px;
 }
 .note-title:hover {
   text-decoration: underline;
@@ -152,6 +280,20 @@ h1 {
 .note-meta {
   font-size: 12.5px;
   color: #666;
+  white-space: nowrap;
+}
+.note-tags {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.tag {
+  font-size: 11.5px;
+  background: #eef4fb;
+  color: #0066cc;
+  border: 1px solid #bcd6f0;
+  border-radius: 10px;
+  padding: 2px 8px;
   white-space: nowrap;
 }
 
@@ -196,7 +338,27 @@ h1 {
   padding: 12px;
   overflow: auto;
 }
-
+.note-body .task-list-item {
+  list-style: none;
+  margin-left: -1.25em;
+}
+.task-checkbox {
+  margin-right: 0.45em;
+  vertical-align: middle;
+}
+.task-status {
+  min-height: 1.25em;
+  color: #b3261e;
+  font-size: 14px;
+}
+.note-body img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  margin: 8px 0;
+  display: block;
+}
 .note-actions {
   display: flex;
   gap: 10px;
@@ -220,6 +382,14 @@ h1 {
   font-size: 15px;
   max-width: 600px;
 }
+.field select {
+  width: 100%;
+  max-width: 600px;
+  padding: 10px 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 15px;
+}
 .field textarea {
   width: 100%;
   min-height: 320px;
@@ -237,7 +407,63 @@ h1 {
   align-items: center;
 }
 
+/* Minimal rich-text toolbar */
+.toolbar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  background: #fafafa;
+  border: 1px solid #ccc;
+  border-radius: 8px 8px 0 0;
+  border-bottom-color: #ddd;
+  padding: 6px 10px;
+}
+.editor {
+  max-width: 900px;
+}
+.editor .toolbar {
+  margin: 0;
+}
+.field .editor textarea {
+  display: block;
+  max-width: none;
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+}
+.toolbar button {
+  background: #f7f7f7;
+  border: 1px solid #bbb;
+  border-radius: 4px;
+  width: 28px;
+  height: 28px;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.toolbar button:hover {
+  background: #e5e5e5;
+  border-color: #007acc;
+}
+.toolbar .divider {
+  width: 1px;
+  background: #ddd;
+  height: 20px;
+  margin: 0 4px;
+}
+
 @media (max-width: 600px) {
+  .app-layout {
+    flex-direction: column;
+  }
+  .sidebar {
+    width: 100%;
+    flex-basis: auto;
+  }
+  .app-layout main {
+    width: 100%;
+  }
   .topbar {
     flex-direction: column;
     align-items: stretch;

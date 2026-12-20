@@ -3,17 +3,27 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title><%= title %> | Joplin Browser Notes</title>
+  <title><%= title %> | LD Quick Notes</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <div class="container">
     <header class="topbar">
-      <a href="/" class="brand">📓 Joplin Browser Notes</a>
+      <a href="/" class="brand">📓 LD Quick Notes</a>
       <form action="/" method="get" class="search">
         <input type="text" name="q" placeholder="Search notes…" value="<%- escapeHtml((q || '').toString()) %>">
         <button type="submit">Search</button>
       </form>
       <a href="/notes/new" class="btn new-note">+ New Note</a>
     </header>
-    <main>
+    <div class="app-layout">
+      <aside class="sidebar">
+        <a class="all-notes<%= selectedNotebookId == null ? ' selected' : '' %>" href="/">All notes</a>
+        <div class="folders-head">
+          <h2>Folders</h2>
+          <button type="button" class="nb-add" data-parent="" title="New folder" aria-label="New folder">+</button>
+        </div>
+        <div id="root-new-folder"></div>
+        <%- include('notebook-tree', { notebooks: notebooks || [], selectedNotebookId: selectedNotebookId }) %>
+      </aside>
+      <main>
