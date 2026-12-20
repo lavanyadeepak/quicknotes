@@ -248,5 +248,5 @@ app.get('/resources/:id', async (req, res) => {
 const rootLaunch = path.resolve(process.cwd()) === path.resolve(__dirname, '..');
 const PORT = process.env.PORT || (rootLaunch ? 3010 : 3010);
 app.listen(PORT, () => {
-  console.log(`Joplin Browser Notes running at http://localhost:${PORT}`);
+  console.log(`LD Quick Notes running at http://localhost:${PORT}`);
 });

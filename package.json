@@ -1,7 +1,7 @@
 {
-  "name": "joplin-browser-notes",
+  "name": "ld-quick-notes",
   "version": "1.0.0",
-  "description": "Simple EJS-based browser version of the Joplin notes app (no Electron required on clients)",
+  "description": "Simple EJS-based browser version of the LD quick notes app (no Electron required on clients)",
   "main": "browser-version/server.js",
   "scripts": {
     "start": "node browser-version/server.js",
