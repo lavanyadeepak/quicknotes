@@ -19,6 +19,7 @@ const ready = (async () => {
     existing = null;
   }
   db = new SQL.Database(existing);
+  db.run('PRAGMA foreign_keys = ON');
 
   let schemaChanged = false;
   const notebooksTable = firstRow(db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'notebooks'"), []);
@@ -63,6 +64,10 @@ const ready = (async () => {
     FOREIGN KEY (tag_id) REFERENCES tags(id) ON DELETE CASCADE
   )`);
 
+  // Remove tag links left behind by notes deleted before foreign keys were enforced.
+  db.run('DELETE FROM note_tags WHERE note_id NOT IN (SELECT id FROM notes)');
+  if (db.getRowsModified() > 0) schemaChanged = true;
+
   if (schemaChanged) persist();
   const count = db.prepare('SELECT COUNT(*) AS c FROM notes').get()[0];
   if (count === 0) {
@@ -78,8 +83,20 @@ const ready = (async () => {
 
 function persist() {
   try {
-    const data = db.export();
-    fs.writeFileSync(dbPath, Buffer.from(data));
+    // Export() resets PRAGMAs in sql.js, so restore foreign keys afterwards.
+    const data = Buffer.from(db.export());
+    db.run('PRAGMA foreign_keys = ON');
+    // Atomic write: temp file + rename, so a crash never leaves a half-written DB.
+    const tmpPath = dbPath + '.tmp';
+    fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+    const fd = fs.openSync(tmpPath, 'w');
+    try {
+      fs.writeSync(fd, data);
+      fs.fsyncSync(fd);
+    } finally {
+      fs.closeSync(fd);
+    }
+    fs.renameSync(tmpPath, dbPath);
   } catch (e) {
     console.error('Failed to persist notes database:', e);
   }
@@ -160,7 +177,7 @@ async function createNote({ title, body, tags = [], notebookId = null }) {
     'INSERT INTO notes (id, title, body, parent_id, user_created_time, user_updated_time, notebook_id) VALUES (?,?,?,?,?,?,?)',
     [id, title || '', body || '', '', t, t, notebookId]
   );
-  await setTagsForNote(id, tags);
+  await applyTags(id, tags);
   persist();
   return getNote(id);
 }
@@ -171,15 +188,35 @@ async function updateNote(id, { title, body, tags = [], notebookId = null }) {
     'UPDATE notes SET title = ?, body = ?, user_updated_time = ?, notebook_id = ? WHERE id = ?',
     [title || '', body || '', now(), notebookId, id]
   );
-  await setTagsForNote(id, tags);
+  await applyTags(id, tags);
   persist();
   return getNote(id);
 }
 
 async function deleteNote(id) {
   await ready;
+  const row = firstRow(db.prepare('SELECT body FROM notes WHERE id = ?'), [id]);
+  db.run('DELETE FROM note_tags WHERE note_id = ?', [id]);
   db.run('DELETE FROM notes WHERE id = ?', [id]);
+  if (row) removeUnreferencedResources(row[0] || '');
   persist();
+}
+
+// Delete uploaded images that were referenced by a removed note and are used by no other note.
+function removeUnreferencedResources(body) {
+  const ids = new Set(Array.from(body.matchAll(/\/resources\/([0-9a-fA-F-]{36})/g), (m) => m[1]));
+  for (const rid of ids) {
+    const used = firstRow(db.prepare("SELECT 1 FROM notes WHERE body LIKE ? LIMIT 1"), [`%/resources/${rid}%`]);
+    if (used) continue;
+    db.run('DELETE FROM resources WHERE id = ?', [rid]);
+    try {
+      for (const f of fs.readdirSync(uploadsDir)) {
+        if (f.startsWith(rid + '.')) fs.unlinkSync(path.join(uploadsDir, f));
+      }
+    } catch (e) {
+      console.error('Failed to remove resource file:', e);
+    }
+  }
 }
 
 async function listNotebooks() {
@@ -281,13 +318,17 @@ async function getTagsForNote(noteId) {
   return rows.map(r => ({ id: r[0], name: r[1] }));
 }
 
-async function setTagsForNote(noteId, tagNames) {
+async function applyTags(noteId, tagNames) {
   await ready;
   db.run('DELETE FROM note_tags WHERE note_id = ?', [noteId]);
   for (const name of tagNames) {
     const tagId = await ensureTag(name);
     db.run('INSERT OR IGNORE INTO note_tags (note_id, tag_id) VALUES (?, ?)', [noteId, tagId]);
   }
+}
+
+async function setTagsForNote(noteId, tagNames) {
+  await applyTags(noteId, tagNames);
   persist();
 }
 

@@ -51,6 +51,18 @@ toolbar.addEventListener('click', (e) => {
       }
       break;
     }
+    case 'task': {
+      // Prefix every selected line (or the current line) with an unchecked task marker.
+      const sel = getSelection();
+      const value = textarea.value;
+      const lineStart = value.lastIndexOf('\n', sel.start - 1) + 1;
+      let lineEnd = value.indexOf('\n', sel.end);
+      if (lineEnd === -1) lineEnd = value.length;
+      const block = value.slice(lineStart, lineEnd).split('\n').map((l) => l.replace(/^(\s*)(?:[-+*]\s+(?:\[[ xX]\]\s+)?)?/, '$1- [ ] ')).join('\n');
+      textarea.value = value.slice(0, lineStart) + block + value.slice(lineEnd);
+      setSelection(lineStart + block.length, lineStart + block.length);
+      break;
+    }
     case 'image':
       fileInput.click();
       break;

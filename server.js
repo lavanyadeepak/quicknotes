@@ -194,8 +194,8 @@ app.post('/notebooks', async (req, res) => {
   if (parentId != null && !(await listNotebooks()).some((notebook) => notebook.id === parentId)) {
     return res.status(400).send('Parent notebook not found');
   }
-  await createNotebook(title, parentId);
-  res.redirect(parentId == null ? '/' : '/?notebook=' + encodeURIComponent(parentId));
+  const newId = await createNotebook(title, parentId);
+  res.redirect('/?notebook=' + encodeURIComponent(newId));
 });
 
 app.post('/notes/:id/tasks', async (req, res) => {

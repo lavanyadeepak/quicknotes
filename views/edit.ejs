@@ -1,15 +1,6 @@
 <%- include('partials/header', { title: title, q: '' }) %>
 <h1><%= isNew ? 'New Note' : 'Edit Note' %></h1>
 
-<div class="toolbar" id="toolbar">
-  <button type="button" data-action="bold" title="Bold">B</button>
-  <button type="button" data-action="italic" title="Italic">I</button>
-  <span class="divider"></span>
-  <button type="button" data-action="link" title="Link">🔗</button>
-  <button type="button" data-action="image" title="Upload image">🖼️</button>
-  <input type="file" id="file-input" accept="image/*" style="display:none">
-</div>
-
 <form action="<%= isNew ? '/notes' : '/notes/' + encodeURIComponent(note.id) %>" method="post">
   <div class="field">
     <label>Title</label>
@@ -30,7 +21,18 @@
   </div>
   <div class="field">
     <label>Body (Markdown)</label>
-    <textarea name="body" id="note-body" aria-label="Note body in Markdown"><%- escapeHtml(note.body || '') %></textarea>
+    <div class="editor">
+      <div class="toolbar" id="toolbar">
+        <button type="button" data-action="bold" title="Bold">B</button>
+        <button type="button" data-action="italic" title="Italic">I</button>
+        <span class="divider"></span>
+        <button type="button" data-action="link" title="Link">🔗</button>
+        <button type="button" data-action="task" title="Task list">☑</button>
+        <button type="button" data-action="image" title="Upload image">🖼️</button>
+        <input type="file" id="file-input" accept="image/*" style="display:none">
+      </div>
+      <textarea name="body" id="note-body" aria-label="Note body in Markdown"><%- escapeHtml(note.body || '') %></textarea>
+    </div>
   </div>
   <div class="actions">
     <button type="submit" class="btn save"><%= isNew ? 'Create' : 'Save' %></button>

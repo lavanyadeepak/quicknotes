@@ -19,11 +19,11 @@
     <div class="app-layout">
       <aside class="sidebar">
         <a class="all-notes<%= selectedNotebookId == null ? ' selected' : '' %>" href="/">All notes</a>
-        <h2>Folders</h2>
-        <form action="/notebooks" method="post" class="new-notebook-form">
-          <input type="text" name="title" placeholder="New folder" aria-label="New folder name" required>
-          <button type="submit" aria-label="Create folder">+</button>
-        </form>
+        <div class="folders-head">
+          <h2>Folders</h2>
+          <button type="button" class="nb-add" data-parent="" title="New folder" aria-label="New folder">+</button>
+        </div>
+        <div id="root-new-folder"></div>
         <%- include('notebook-tree', { notebooks: notebooks || [], selectedNotebookId: selectedNotebookId }) %>
       </aside>
       <main>

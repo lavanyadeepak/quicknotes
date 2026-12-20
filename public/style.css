@@ -55,26 +55,89 @@ body {
 .sidebar > .notebook-tree {
   padding-left: 0;
 }
-.new-notebook-form,
-.new-subnotebook-form {
+.folders-head {
   display: flex;
-  gap: 4px;
-  margin: 3px 0 8px 8px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 18px 0 4px;
 }
-.new-notebook-form input,
-.new-subnotebook-form input {
-  width: 100%;
-  min-width: 0;
-  padding: 5px 7px;
-  border: 1px solid #ccc;
-  border-radius: 5px;
+.folders-head h2 {
+  margin: 0;
 }
-.new-notebook-form button,
-.new-subnotebook-form button {
-  border: 1px solid #bbb;
+.nb-add {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  line-height: 1;
+  font-size: 15px;
+  color: #666;
+  background: transparent;
+  border: 1px solid transparent;
   border-radius: 5px;
-  background: #f7f7f7;
   cursor: pointer;
+}
+.nb-add:hover,
+.nb-add:focus-visible {
+  color: #005a9e;
+  background: #e7f3ff;
+  border-color: #b9dcf7;
+}
+.notebook-tree li > .nb-row > .nb-add,
+.notebook-tree summary > .nb-add {
+  opacity: 0;
+}
+.notebook-tree li:hover > .nb-row > .nb-add,
+.notebook-tree summary:hover > .nb-add,
+.notebook-tree .nb-add:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .notebook-tree li > .nb-row > .nb-add,
+  .notebook-tree summary > .nb-add { opacity: 1; }
+}
+.nb-row,
+.notebook-tree summary {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.nb-row > a,
+.notebook-tree summary > a {
+  flex: 1;
+  min-width: 0;
+}
+.notebook-tree summary {
+  list-style: none;
+  cursor: pointer;
+}
+.notebook-tree summary::-webkit-details-marker {
+  display: none;
+}
+.notebook-tree summary::before {
+  content: '▸';
+  width: 14px;
+  flex: 0 0 14px;
+  color: #888;
+  font-size: 12px;
+  transition: transform 0.12s;
+}
+details[open] > summary::before {
+  transform: rotate(90deg);
+}
+.nb-row::before {
+  content: '';
+  width: 14px;
+  flex: 0 0 14px;
+}
+form.nb-new {
+  margin: 3px 0 6px 14px;
+}
+form.nb-new input[type="text"] {
+  width: 100%;
+  padding: 5px 8px;
+  border: 1px solid #007acc;
+  border-radius: 5px;
+  font-size: 14px;
 }
 .topbar {
   display: flex;
@@ -349,11 +412,23 @@ h1 {
   display: flex;
   gap: 6px;
   align-items: center;
-  background: #fff;
+  background: #fafafa;
   border: 1px solid #ccc;
-  border-radius: 8px;
+  border-radius: 8px 8px 0 0;
+  border-bottom-color: #ddd;
   padding: 6px 10px;
-  margin-bottom: 8px;
+}
+.editor {
+  max-width: 900px;
+}
+.editor .toolbar {
+  margin: 0;
+}
+.field .editor textarea {
+  display: block;
+  max-width: none;
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
 }
 .toolbar button {
   background: #f7f7f7;
