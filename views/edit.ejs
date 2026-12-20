@@ -1,0 +1,19 @@
+<%- include('partials/header', { title: title, q: '' }) %>
+<h1><%= isNew ? 'New Note' : 'Edit Note' %></h1>
+
+<form action="<%= isNew ? '/notes' : '/notes/' + encodeURIComponent(note.id) %>" method="post">
+  <div class="field">
+    <label>Title</label>
+    <input type="text" name="title" value="<%- escapeHtml(note.title || '') %>" required autofocus>
+  </div>
+  <div class="field">
+    <label>Body (Markdown)</label>
+    <textarea name="body"><%- escapeHtml(note.body || '') %></textarea>
+  </div>
+  <div class="actions">
+    <button type="submit" class="btn save"><%= isNew ? 'Create' : 'Save' %></button>
+    <a href="<%= isNew ? '/' : '/notes/' + encodeURIComponent(note.id) %>" class="btn cancel">Cancel</a>
+  </div>
+</form>
+
+<%- include('partials/footer', {}) %>

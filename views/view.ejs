@@ -1,0 +1,19 @@
+<%- include('partials/header', { title: title, q: '' }) %>
+<article class="note-view">
+  <h1><%- escapeHtml(note.title || 'Untitled') %></h1>
+  <div class="note-meta">
+    Created <%= new Date(note.user_created_time).toLocaleString() %> ·
+    Updated <%= new Date(note.user_updated_time).toLocaleString() %>
+  </div>
+  <div class="note-body"><%- html %></div>
+</article>
+
+<div class="note-actions">
+  <a href="/notes/<%= encodeURIComponent(note.id) %>/edit" class="btn">Edit</a>
+  <form action="/notes/<%= encodeURIComponent(note.id) %>/delete" method="post" style="display:inline" onsubmit="return confirm('Delete this note?')">
+    <button type="submit" class="btn delete">Delete</button>
+  </form>
+  <a href="/" class="btn cancel">Back to list</a>
+</div>
+
+<%- include('partials/footer', {}) %>
