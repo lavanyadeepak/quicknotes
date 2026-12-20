@@ -1,4 +1,4 @@
-# Joplin Browser Notes (EJS version)
+# LD Quick Notes (EJS version)
 
 A lightweight, **server-rendered** browser version of the Joplin notes concept. Clients need **only a web browser** — no Electron installation on every machine. It runs as a small Node.js/Express app and stores notes in a local SQLite database (via [sql.js](https://github.com/sql-js/sql.js), pure JS — no native compilation).
 

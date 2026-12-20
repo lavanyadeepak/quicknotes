@@ -263,4 +263,39 @@ h1 {
     width: 100%;
     text-align: center;
   }
+  .note-body img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+  margin: 0.75rem 0;
+}
+
+.note-body table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1rem 0;
+}
+
+.note-body th, .note-body td {
+  border: 1px solid #ddd;
+  padding: 0.5rem 0.75rem;
+}
+
+.note-body pre {
+  background: #f6f8fa;
+  padding: 0.85rem;
+  border-radius: 6px;
+  overflow-x: auto;
+}
+
+.tag-badge {
+  display: inline-block;
+  background: #eef2ff;
+  color: #3730a3;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  text-decoration: none;
+  margin-right: 0.35rem;
+}
 }

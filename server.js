@@ -1,6 +1,8 @@
 const express = require('express');
 const path = require('path');
 const markdownIt = require('markdown-it');
+const sanitizeHtml = require('sanitize-html');
+
 const { listNotes, getNote, createNote, updateNote, deleteNote } = require('./db');
 
 const app = express();
@@ -46,8 +48,26 @@ app.post('/notes', async (req, res) => {
 app.get('/notes/:id', async (req, res) => {
   const note = await getNote(req.params.id);
   if (!note) return res.status(404).send('Note not found');
-  const html = markdown.render(note.body || '');
-  res.render('view', { title: note.title || 'Untitled', note, html });
+
+  // 1. Convert Markdown -> HTML
+  const rawHtml = markdown.render(note.body || '');
+
+  // 2. Sanitize HTML (strips <script>, onclick, etc., while keeping images & formatting)
+  const cleanHtml = sanitizeHtml(rawHtml, {
+    allowedTags: sanitizeHtml.defaults.allowedTags.concat(['img', 'input', 'u', 'del']),
+    allowedAttributes: {
+      ...sanitizeHtml.defaults.allowedAttributes,
+      img: ['src', 'alt', 'width', 'height'],
+      input: ['type', 'checked', 'disabled'] // Needed if you add task checkboxes
+    }
+  });
+
+// Replace line 65 in server.js with:
+res.render('view', { 
+  title: note.title || 'Untitled', 
+  note, 
+  html: cleanHtml 
+});
 });
 
 // Edit note form

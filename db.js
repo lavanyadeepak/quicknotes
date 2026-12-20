@@ -32,7 +32,7 @@ const ready = (async () => {
     const t = Date.now();
     db.run(
       'INSERT INTO notes (id, title, body, parent_id, user_created_time, user_updated_time) VALUES (?,?,?,?,?,?)',
-      [id, 'Welcome to Joplin Browser Notes', '# Welcome\n\nThis is a lightweight **EJS + Express** browser version of your notes app.\n\n- No Electron installation needed on any client — just a browser.\n- Notes are stored in a local SQLite database (`notes.db`) via [sql.js](https://github.com/sql-js/sql.js).\n- Markdown is rendered with [markdown-it](https://github.com/markdown-it/markdown-it).\n\nTry creating a note below!', '', t, t]
+      [id, 'Welcome to LD Quick Notes', '# Welcome\n\nThis is a lightweight **EJS + Express** browser version of your notes app.\n\n- No Electron installation needed on any client — just a browser.\n- Notes are stored in a local SQLite database (`notes.db`) via [sql.js](https://github.com/sql-js/sql.js).\n- Markdown is rendered with [markdown-it](https://github.com/markdown-it/markdown-it).\n\nTry creating a note below!', '', t, t]
     );
     persist();
   }
