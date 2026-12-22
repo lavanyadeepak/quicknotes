@@ -196,10 +196,12 @@ async function updateNote(id, { title, body, tags = [], notebookId = null }) {
 async function deleteNote(id) {
   await ready;
   const row = firstRow(db.prepare('SELECT body FROM notes WHERE id = ?'), [id]);
+  if (!row) return false;
   db.run('DELETE FROM note_tags WHERE note_id = ?', [id]);
   db.run('DELETE FROM notes WHERE id = ?', [id]);
-  if (row) removeUnreferencedResources(row[0] || '');
+  removeUnreferencedResources(row[0] || '');
   persist();
+  return true;
 }
 
 // Delete uploaded images that were referenced by a removed note and are used by no other note.
@@ -248,6 +250,36 @@ async function createNotebook(title, parentId = null) {
   const row = firstRow(db.prepare('SELECT last_insert_rowid()'), []);
   persist();
   return row[0];
+}
+
+async function updateNotebook(id, title, parentId = null) {
+  await ready;
+  const normalizedTitle = String(title || '').trim();
+  if (!normalizedTitle) throw new Error('Notebook title is required');
+  if (!firstRow(db.prepare('SELECT id FROM notebooks WHERE id = ?'), [id])) return null;
+  if (parentId != null && !firstRow(db.prepare('SELECT id FROM notebooks WHERE id = ?'), [parentId])) {
+    throw new Error('Parent notebook not found');
+  }
+
+  let ancestorId = parentId;
+  while (ancestorId != null) {
+    if (ancestorId === id) return false;
+    const ancestor = firstRow(db.prepare('SELECT parent_id FROM notebooks WHERE id = ?'), [ancestorId]);
+    ancestorId = ancestor ? ancestor[0] : null;
+  }
+
+  db.run('UPDATE notebooks SET title = ?, parent_id = ? WHERE id = ?', [normalizedTitle, parentId, id]);
+  persist();
+  return { id, title: normalizedTitle, parent_id: parentId, children: [] };
+}
+
+async function deleteNotebook(id) {
+  await ready;
+  if (!firstRow(db.prepare('SELECT id FROM notebooks WHERE id = ?'), [id])) return null;
+  if (firstRow(db.prepare('SELECT id FROM notebooks WHERE parent_id = ? LIMIT 1'), [id])) return false;
+  db.run('DELETE FROM notebooks WHERE id = ?', [id]);
+  persist();
+  return true;
 }
 
 async function setTaskState(noteId, lineNumber, checked) {
@@ -342,6 +374,8 @@ module.exports = {
   listNotebooks,
   getNotebookTree,
   createNotebook,
+  updateNotebook,
+  deleteNotebook,
   setTaskState,
   getResource,
   createResource,
