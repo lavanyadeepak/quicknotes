@@ -54,3 +54,68 @@ CREATE TABLE note_tags (
     FOREIGN KEY (note_id) REFERENCES notes(id) ON DELETE CASCADE,
     FOREIGN KEY (tag_id) REFERENCES tags(id) ON DELETE CASCADE
 );
+```
+
+## HTTP endpoints
+
+### Health
+
+`GET /api/health` returns `200 OK` with:
+
+```json
+{ "status": "ok" }
+```
+
+### Notes
+
+All note endpoints return JSON except successful deletion, which returns `204 No
+Content`. Note objects include `id`, `title`, `body`, `tags` (an array of `{ id,
+name }` objects), `notebook_id`, and timestamps.
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `GET` | `/api/notes` | List notes; optional `?q=<text>` and `?folder_id=<id>` filters |
+| `POST` | `/api/notes` | Create a note (`201 Created`) |
+| `GET` | `/api/notes/:id` | Retrieve a note |
+| `PUT` | `/api/notes/:id` | Replace a note's editable fields |
+| `DELETE` | `/api/notes/:id` | Delete a note |
+
+Create and update use this JSON shape:
+
+```json
+{
+  "title": "Meeting notes",
+  "body": "Discuss launch dates.",
+  "tags": ["work", "planning"],
+  "notebook_id": 1
+}
+```
+
+`title` and `body` must be strings. `tags` defaults to an empty array and
+`notebook_id` defaults to `null` (unfiled); a supplied folder ID must exist. `PUT`
+replaces all editable fields, so omitting `tags` clears tags and omitting
+`notebook_id` unfiles the note.
+
+### Folders (notebooks)
+
+Folder list responses are nested trees; individual folder responses include `id`,
+`title`, `parent_id`, and `children`.
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `GET` | `/api/folders` | List folders as a nested tree |
+| `POST` | `/api/folders` | Create a folder (`201 Created`) |
+| `GET` | `/api/folders/:id` | Retrieve a folder |
+| `PUT` | `/api/folders/:id` | Update a folder or move it |
+| `DELETE` | `/api/folders/:id` | Delete a folder |
+
+Create and update use this JSON shape:
+
+```json
+{ "title": "Projects", "parent_id": 1 }
+```
+
+`title` is required. `parent_id` is optional or `null` for a root folder; otherwise
+it must be an existing folder ID. A folder cannot be moved inside itself or one of
+its descendants. Deleting a folder with child folders returns `409 Conflict`;
+notes assigned to a deleted folder are left unfiled.

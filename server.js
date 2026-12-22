@@ -13,6 +13,8 @@ const {
   listNotebooks,
   getNotebookTree,
   createNotebook,
+  updateNotebook,
+  deleteNotebook,
   setTaskState,
   getResource,
   createResource,
@@ -84,6 +86,41 @@ function parseNotebookId(value) {
   return Number.isSafeInteger(id) && id > 0 ? id : NaN;
 }
 
+function parseApiNotePayload(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return { error: 'A JSON object is required' };
+  }
+  if (typeof body.title !== 'string' || typeof body.body !== 'string') {
+    return { error: 'title and body must be strings' };
+  }
+  const tags = body.tags === undefined ? [] : body.tags;
+  if (!Array.isArray(tags) || tags.some((tag) => typeof tag !== 'string')) {
+    return { error: 'tags must be an array of strings' };
+  }
+  const notebookId = parseNotebookId(body.notebook_id);
+  if (Number.isNaN(notebookId)) return { error: 'Invalid notebook_id' };
+  return {
+    value: {
+      title: body.title,
+      body: body.body,
+      tags: tags.map((tag) => tag.trim()).filter(Boolean),
+      notebookId
+    }
+  };
+}
+
+function parseApiFolderPayload(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return { error: 'A JSON object is required' };
+  }
+  if (typeof body.title !== 'string' || !body.title.trim()) {
+    return { error: 'title is required' };
+  }
+  const parentId = parseNotebookId(body.parent_id);
+  if (Number.isNaN(parentId)) return { error: 'Invalid parent_id' };
+  return { value: { title: body.title.trim(), parentId } };
+}
+
 const imageTypes = {
   'image/png': '.png',
   'image/jpeg': '.jpg',
@@ -92,6 +129,106 @@ const imageTypes = {
 };
 
 // --- Routes ---
+
+app.get('/api/health', (req, res) => {
+  res.status(200).json({ status: 'ok' });
+});
+
+app.get('/api/notes', async (req, res) => {
+  const query = req.query.q === undefined ? '' : req.query.q;
+  if (typeof query !== 'string') return res.status(400).json({ error: 'Invalid q' });
+  const folderId = parseNotebookId(req.query.folder_id);
+  if (Number.isNaN(folderId)) return res.status(400).json({ error: 'Invalid folder_id' });
+  if (folderId != null && !(await listNotebooks()).some((folder) => folder.id === folderId)) {
+    return res.status(404).json({ error: 'Folder not found' });
+  }
+  res.json(await listNotes(query.trim(), folderId));
+});
+
+app.post('/api/notes', async (req, res) => {
+  const parsed = parseApiNotePayload(req.body);
+  if (parsed.error) return res.status(400).json({ error: parsed.error });
+  if (parsed.value.notebookId != null
+      && !(await listNotebooks()).some((folder) => folder.id === parsed.value.notebookId)) {
+    return res.status(400).json({ error: 'Folder not found' });
+  }
+  const note = await createNote(parsed.value);
+  res.status(201).json(note);
+});
+
+app.get('/api/notes/:id', async (req, res) => {
+  const note = await getNote(req.params.id);
+  if (!note) return res.status(404).json({ error: 'Note not found' });
+  res.json(note);
+});
+
+app.put('/api/notes/:id', async (req, res) => {
+  const existing = await getNote(req.params.id);
+  if (!existing) return res.status(404).json({ error: 'Note not found' });
+  const parsed = parseApiNotePayload(req.body);
+  if (parsed.error) return res.status(400).json({ error: parsed.error });
+  if (parsed.value.notebookId != null
+      && !(await listNotebooks()).some((folder) => folder.id === parsed.value.notebookId)) {
+    return res.status(400).json({ error: 'Folder not found' });
+  }
+  res.json(await updateNote(req.params.id, parsed.value));
+});
+
+app.delete('/api/notes/:id', async (req, res) => {
+  if (!(await deleteNote(req.params.id))) return res.status(404).json({ error: 'Note not found' });
+  res.status(204).end();
+});
+
+app.get('/api/folders', async (req, res) => {
+  res.json(await getNotebookTree());
+});
+
+app.post('/api/folders', async (req, res) => {
+  const parsed = parseApiFolderPayload(req.body);
+  if (parsed.error) return res.status(400).json({ error: parsed.error });
+  if (parsed.value.parentId != null
+      && !(await listNotebooks()).some((folder) => folder.id === parsed.value.parentId)) {
+    return res.status(400).json({ error: 'Parent folder not found' });
+  }
+  const id = await createNotebook(parsed.value.title, parsed.value.parentId);
+  const folder = (await listNotebooks()).find((item) => item.id === id);
+  res.status(201).json(folder);
+});
+
+app.get('/api/folders/:id', async (req, res) => {
+  const id = parseNotebookId(req.params.id);
+  if (Number.isNaN(id) || id == null) return res.status(400).json({ error: 'Invalid folder ID' });
+  const folder = (await listNotebooks()).find((item) => item.id === id);
+  if (!folder) return res.status(404).json({ error: 'Folder not found' });
+  res.json(folder);
+});
+
+app.put('/api/folders/:id', async (req, res) => {
+  const id = parseNotebookId(req.params.id);
+  if (Number.isNaN(id) || id == null) return res.status(400).json({ error: 'Invalid folder ID' });
+  if (!(await listNotebooks()).some((folder) => folder.id === id)) {
+    return res.status(404).json({ error: 'Folder not found' });
+  }
+  const parsed = parseApiFolderPayload(req.body);
+  if (parsed.error) return res.status(400).json({ error: parsed.error });
+  if (parsed.value.parentId != null
+      && !(await listNotebooks()).some((folder) => folder.id === parsed.value.parentId)) {
+    return res.status(400).json({ error: 'Parent folder not found' });
+  }
+  const folder = await updateNotebook(id, parsed.value.title, parsed.value.parentId);
+  if (folder === null) return res.status(404).json({ error: 'Folder not found' });
+  if (folder === false) return res.status(400).json({ error: 'Folder cannot be moved inside itself' });
+  res.json(folder);
+});
+
+app.delete('/api/folders/:id', async (req, res) => {
+  const id = parseNotebookId(req.params.id);
+  if (Number.isNaN(id) || id == null) return res.status(400).json({ error: 'Invalid folder ID' });
+  const deleted = await deleteNotebook(id);
+  if (deleted === null) return res.status(404).json({ error: 'Folder not found' });
+  if (!deleted) return res.status(409).json({ error: 'Folder has child folders' });
+  res.status(204).end();
+});
 
 app.get('/', async (req, res) => {
   const q = (req.query.q || '').trim();
